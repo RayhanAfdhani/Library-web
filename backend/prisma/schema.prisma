@@ -44,6 +44,12 @@ enum RoomType {
   MEETING // ruang meeting (kelompok)
 }
 
+/// Siapa yang boleh melihat posisi anggota di Live Map
+enum LocationVisibility {
+  ALL // semua anggota
+  FRIENDS // hanya teman
+}
+
 enum ReservationStatus {
   PENDING // menunggu persetujuan
   APPROVED
@@ -74,6 +80,7 @@ model User {
   handledLoans          Loan[]        @relation("LoanHandler")
   reservations          Reservation[] @relation("ReservationRequester")
   reviewedReservations  Reservation[] @relation("ReservationReviewer")
+  location              MemberLocation?
 
   @@index([role])
   @@map("users")
@@ -231,4 +238,21 @@ model Event {
   createdAt   DateTime @default(now())
 
   @@map("events")
+}
+
+/// Posisi TERAKHIR anggota yang sedang berbagi lokasi (tanpa riwayat lokasi).
+/// Baris dihapus saat berbagi dimatikan, logout, atau anggota keluar radius.
+model MemberLocation {
+  id          Int                @id @default(autoincrement())
+  userId      Int                @unique
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  latitude    Float
+  longitude   Float
+  zone        String
+  isAnonymous Boolean            @default(false)
+  visibility  LocationVisibility @default(ALL)
+  updatedAt   DateTime           @default(now()) @updatedAt
+
+  @@index([updatedAt])
+  @@map("member_locations")
 }
