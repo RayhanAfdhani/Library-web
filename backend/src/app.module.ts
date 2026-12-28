@@ -9,6 +9,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { EventsModule } from './events/events.module';
 import { LibraryModule } from './library/library.module';
 import { LoansModule } from './loans/loans.module';
+import { LocationsModule } from './locations/locations.module';
 import { MembersModule } from './members/members.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { ReservationsModule } from './reservations/reservations.module';
@@ -32,6 +33,7 @@ import { AiModule } from './ai/ai.module';
     EventsModule,
     LibraryModule,
     LoansModule,
+    LocationsModule,
     MembersModule,
     RoomsModule,
     ReservationsModule,
