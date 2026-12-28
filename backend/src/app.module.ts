@@ -7,10 +7,12 @@ import { BooksModule } from './books/books.module';
 import { CategoriesModule } from './categories/categories.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { EventsModule } from './events/events.module';
+import { FriendsModule } from './friends/friends.module';
 import { LibraryModule } from './library/library.module';
 import { LoansModule } from './loans/loans.module';
 import { LocationsModule } from './locations/locations.module';
 import { MembersModule } from './members/members.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { ReservationsModule } from './reservations/reservations.module';
 import { StaffModule } from './staff/staff.module';
@@ -31,10 +33,12 @@ import { AiModule } from './ai/ai.module';
     BooksModule,
     CategoriesModule,
     EventsModule,
+    FriendsModule,
     LibraryModule,
     LoansModule,
     LocationsModule,
     MembersModule,
+    NotificationsModule,
     RoomsModule,
     ReservationsModule,
     StaffModule,

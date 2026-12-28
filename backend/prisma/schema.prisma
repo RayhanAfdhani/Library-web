@@ -56,6 +56,18 @@ enum ReservationStatus {
   REJECTED
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum NotificationType {
+  LOAN_DUE
+  RESERVATION
+  FRIEND_REQUEST
+  INFO
+}
+
 /* ============================== MODEL ============================== */
 
 /// Akun untuk ketiga peran. Kolom khusus peran bersifat opsional.
@@ -81,6 +93,9 @@ model User {
   reservations          Reservation[] @relation("ReservationRequester")
   reviewedReservations  Reservation[] @relation("ReservationReviewer")
   location              MemberLocation?
+  sentFriendRequests    Friendship[]   @relation("FriendshipRequester")
+  receivedFriendRequests Friendship[]  @relation("FriendshipAddressee")
+  notifications         Notification[]
 
   @@index([role])
   @@map("users")
@@ -255,4 +270,34 @@ model MemberLocation {
 
   @@index([updatedAt])
   @@map("member_locations")
+}
+
+model Friendship {
+  id          Int              @id @default(autoincrement())
+  requesterId Int
+  requester   User             @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId Int
+  addressee   User             @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+  @@index([requesterId, status])
+  @@map("friendships")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@map("notifications")
 }
