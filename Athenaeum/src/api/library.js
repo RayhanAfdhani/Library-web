@@ -30,7 +30,12 @@ async function apiBooks(signal) {
   return [first, ...rest].flatMap((r) => r.data).map(toBook);
 }
 
-export const getCategories = (signal) => apiRequest("/categories", { signal });
+export async function getCategories(signal) {
+  if (isApiMode) return apiRequest("/categories", { signal });
+  const { categories } = await fetchJson("library.json", { signal });
+  // Buku lokal hanya menyimpan nama kategori.
+  return categories.filter((name) => name !== "Semua Koleksi").map((name) => ({ id: name, name }));
+}
 
 async function apiLibrary(signal) {
   const [categories, stats] = await Promise.all([getCategories(signal), apiRequest("/library/stats", { signal })]);
@@ -47,7 +52,7 @@ export const getEvents = source("events.json", async (signal) =>
   (await apiRequest("/events", { signal })).map(toEvent),
 );
 export const getRooms = source("rooms.json", (signal) => apiRequest("/rooms", { signal }));
-export const getLibraryStats = (signal) => apiRequest("/library/stats", { signal });
+export const getLibraryStats = async (signal) => isApiMode ? apiRequest("/library/stats", { signal }) : null;
 
 /* ---------- peminjaman, reservasi, dashboard ---------- */
 export const getLoans = source("loans.json", async (signal) => {
