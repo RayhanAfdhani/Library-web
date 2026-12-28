@@ -5,6 +5,7 @@ import styles from "./catalog.module.css";
 import { useFetch } from "../../../hooks/useFetch";
 import DataState from "../../../components/DataState";
 import { getBooks, getLibrary } from "../../../api/library";
+import { isApiMode } from "../../../api/client";
 import { COVERS } from "../../../assets/images";
 
 const ALL_CATEGORY = "Semua Koleksi";
@@ -61,16 +62,6 @@ const ChevronRightIcon = () => (
 
 /* ---------- GRAPHIC COVER SVG PATTERNS ---------- */
 function GraphicSvgPattern({ theme }) {
-  if (theme === "themeBumiManusia") {
-    return (
-      <svg viewBox="0 0 200 280" className={styles.graphicCoverSvg} preserveAspectRatio="none">
-        <circle cx="180" cy="50" r="40" fill="none" stroke="#cca352" strokeWidth="1" strokeOpacity="0.4" />
-        <circle cx="180" cy="50" r="70" fill="none" stroke="#cca352" strokeWidth="1" strokeOpacity="0.3" />
-        <circle cx="180" cy="50" r="105" fill="none" stroke="#cca352" strokeWidth="1" strokeOpacity="0.2" />
-        <circle cx="180" cy="50" r="145" fill="none" stroke="#cca352" strokeWidth="1" strokeOpacity="0.12" />
-      </svg>
-    );
-  }
   if (theme === "themeAntarmuka") {
     return (
       <svg viewBox="0 0 200 280" className={styles.graphicCoverSvg} preserveAspectRatio="none">
@@ -272,7 +263,7 @@ export default function Catalog() {
               />
             </label>
 
-            <button type="submit" className={styles.searchBtn}>
+            <button type="" className={styles.searchBtn}>
               <SearchIcon size={18} />
               Cari Buku
             </button>
@@ -367,7 +358,8 @@ export default function Catalog() {
         </div>
       )}
 
-      {/* 5. PAGINASI */}
+      {/* 5. PAGINASI (mock saja; mode API menampilkan semua hasil) */}
+      {!isApiMode && (
       <section className={styles.paginationBar}>
         <div className={styles.pageIndicator}>
           <span>Halaman</span>
@@ -440,6 +432,7 @@ export default function Catalog() {
           </button>
         </div>
       </section>
+      )}
     </main>
   );
 }
