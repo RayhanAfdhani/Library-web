@@ -301,7 +301,7 @@ async function main() {
   try {
     // Hapus data lama dari tabel anak ke tabel induk
     await prisma.$transaction([
-      prisma.reservation.deleteMany(), prisma.loan.deleteMany(), prisma.book.deleteMany(),
+      prisma.bookReservation.deleteMany(), prisma.reservation.deleteMany(), prisma.loan.deleteMany(), prisma.book.deleteMany(),
       prisma.category.deleteMany(), prisma.timeSlot.deleteMany(), prisma.room.deleteMany(),
       prisma.event.deleteMany(), prisma.user.deleteMany(),
     ]);
