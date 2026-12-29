@@ -117,6 +117,11 @@ export const setStaffActive = async (userId, isActive) =>
   toStaff(await apiRequest(`/staff/${userId}/status`, { method: "PATCH", body: { isActive } }));
 export const deleteStaff = (userId) => apiRequest(`/staff/${userId}`, { method: "DELETE" });
 
+/* ---------- AI ---------- */
+/** Maksimal 3 buku: [{ bookId, title, author, reason }] */
+export const recommendBooks = async (preference) =>
+  (await apiRequest("/ai/recommend-books", { method: "POST", body: { preference } })).recommendations;
+
 /* ---------- akun ---------- */
 export const loginRequest = (body) => apiRequest("/auth/login", { method: "POST", body });
 export const getMe = (signal) => apiRequest("/auth/me", { signal });
