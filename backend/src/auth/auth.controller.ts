@@ -6,6 +6,7 @@ import { Public } from '../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -19,6 +20,14 @@ export class AuthController {
   @ApiOperation({ summary: 'Masuk dan dapatkan token JWT' })
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: Number(process.env.REGISTER_RATE_LIMIT ?? 5), ttl: 60_000 } }) // batasi pendaftaran massal: 5/menit per IP
+  @Post('register')
+  @ApiOperation({ summary: 'Daftar sebagai anggota baru (role MEMBER) dan langsung masuk' })
+  register(@Body() dto: RegisterDto) {
+    return this.auth.register(dto);
   }
 
   @ApiBearerAuth()

@@ -44,10 +44,28 @@ enum RoomType {
   MEETING // ruang meeting (kelompok)
 }
 
+/// Siapa yang boleh melihat posisi anggota di Live Map
+enum LocationVisibility {
+  ALL // semua anggota
+  FRIENDS // hanya teman
+}
+
 enum ReservationStatus {
   PENDING // menunggu persetujuan
   APPROVED
   REJECTED
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum NotificationType {
+  LOAN_DUE
+  RESERVATION
+  FRIEND_REQUEST
+  INFO
 }
 
 /* ============================== MODEL ============================== */
@@ -71,9 +89,15 @@ model User {
   updatedAt    DateTime @updatedAt
 
   loans                 Loan[]        @relation("LoanMember")
+  bookReservations      BookReservation[]
   handledLoans          Loan[]        @relation("LoanHandler")
   reservations          Reservation[] @relation("ReservationRequester")
   reviewedReservations  Reservation[] @relation("ReservationReviewer")
+  location              MemberLocation?
+  sentFriendRequests    Friendship[]   @relation("FriendshipRequester")
+  receivedFriendRequests Friendship[]  @relation("FriendshipAddressee")
+  notifications         Notification[]
+  savedBooks            SavedBook[]
 
   @@index([role])
   @@map("users")
@@ -118,12 +142,34 @@ model Book {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  loans Loan[]
+  loans            Loan[]
+  savedBooks       SavedBook[]
+  bookReservations BookReservation[]
 
   @@index([title])
   @@index([author])
   @@index([categoryId])
   @@map("books")
+}
+
+/// Hanya antrean aktif. Entri selesai saat dibatalkan atau buku dipinjam.
+model BookReservation {
+  id        Int      @id @default(autoincrement())
+  bookId    Int
+  book      Book     @relation(fields: [bookId], references: [id])
+  memberId  Int
+  member    User     @relation(fields: [memberId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([memberId, bookId])
+  @@index([bookId, id])
+  @@map("book_reservations")
+}
+
+enum FinePaymentMethod {
+  QRIS
+  VA
+  LOKET
 }
 
 model Loan {
@@ -142,6 +188,8 @@ model Loan {
   renewalCount  Int        @default(0)
   /// Denda final (Rp) yang dihitung saat buku dikembalikan: Rp1.000 x hari terlambat
   fineAmount    Int        @default(0)
+  finePaidAt    DateTime?
+  finePaymentMethod FinePaymentMethod?
   status        LoanStatus @default(ACTIVE)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
@@ -231,4 +279,65 @@ model Event {
   createdAt   DateTime @default(now())
 
   @@map("events")
+}
+
+/// Posisi TERAKHIR anggota yang sedang berbagi lokasi (tanpa riwayat lokasi).
+/// Baris dihapus saat berbagi dimatikan, logout, atau anggota keluar radius.
+model MemberLocation {
+  id          Int                @id @default(autoincrement())
+  userId      Int                @unique
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  latitude    Float
+  longitude   Float
+  zone        String
+  isAnonymous Boolean            @default(false)
+  visibility  LocationVisibility @default(ALL)
+  updatedAt   DateTime           @default(now()) @updatedAt
+
+  @@index([updatedAt])
+  @@map("member_locations")
+}
+
+model Friendship {
+  id          Int              @id @default(autoincrement())
+  requesterId Int
+  requester   User             @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId Int
+  addressee   User             @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+  @@index([requesterId, status])
+  @@map("friendships")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// Buku yang disimpan anggota ke daftar "Tersimpan"
+model SavedBook {
+  id        Int      @id @default(autoincrement())
+  memberId  Int
+  member    User     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  bookId    Int
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([memberId, bookId])
+  @@index([memberId, createdAt])
+  @@map("saved_books")
 }
