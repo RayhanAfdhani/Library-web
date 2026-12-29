@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { BookReservationsModule } from './book-reservations/book-reservations.module';
 import { BooksModule } from './books/books.module';
 import { CategoriesModule } from './categories/categories.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -32,6 +33,7 @@ import { AiModule } from './ai/ai.module';
     PrismaModule,
     AuthModule,
     BooksModule,
+    BookReservationsModule,
     CategoriesModule,
     EventsModule,
     FriendsModule,
