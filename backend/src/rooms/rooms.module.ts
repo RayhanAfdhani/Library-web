@@ -9,6 +9,21 @@ import { PrismaService } from '../prisma/prisma.service';
 export class RoomsController {
   constructor(private readonly prisma: PrismaService) {}
 
+  @Get('availability')
+  @ApiOperation({ summary: 'Daftar ruangan beserta ID sesi terisi pada tanggal tertentu' })
+  @ApiQuery({
+    name: 'date',
+    required: true,
+    example: '2027-01-15',
+    description: 'Tanggal pengecekan slot terisi (format YYYY-MM-DD)',
+  })
+  async availability(@Query('date') date?: string) {
+    if (typeof date !== 'string' || !date.trim()) {
+      throw new BadRequestException('Tanggal wajib diisi. Gunakan YYYY-MM-DD.');
+    }
+    return this.findAll(date);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Daftar ruangan aktif, sesi waktu, dan ketersediaan slot per tanggal' })
   @ApiQuery({
@@ -18,6 +33,9 @@ export class RoomsController {
     description: 'Tanggal pengecekan slot terisi (format YYYY-MM-DD)',
   })
   async findAll(@Query('date') dateParam?: string) {
+    if (dateParam !== undefined && typeof dateParam !== 'string') {
+      throw new BadRequestException('Format tanggal tidak valid. Gunakan YYYY-MM-DD.');
+    }
     let parsedDate: Date | null = null;
     if (dateParam !== undefined && dateParam.trim() !== '') {
       parsedDate = parseDateOnly(dateParam.trim());
