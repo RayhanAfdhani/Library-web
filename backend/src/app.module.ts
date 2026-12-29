@@ -32,6 +32,7 @@ import { AiModule } from './ai/ai.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     PrismaModule,
     AuthModule,
+    AiModule,
     BooksModule,
     BookReservationsModule,
     CategoriesModule,
