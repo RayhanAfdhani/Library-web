@@ -30,11 +30,12 @@ export class LoansController {
     return this.loans.create(dto, user);
   }
 
-  @Roles('STAFF', 'ADMIN')
   @Patch(':id/return')
-  @ApiOperation({ summary: 'Mengembalikan buku yang dipinjam dan menghitung denda keterlambatan' })
-  returnLoan(@Param('id', ParseIntPipe) id: number) {
-    return this.loans.returnLoan(id);
+  @ApiOperation({
+    summary: 'Mengembalikan buku dan menghitung denda keterlambatan (staf/admin: semua pinjaman; anggota: hanya miliknya sendiri)',
+  })
+  returnLoan(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.loans.returnLoan(id, user);
   }
 }
 
