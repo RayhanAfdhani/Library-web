@@ -15,6 +15,7 @@ import { MembersModule } from './members/members.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { ReservationsModule } from './reservations/reservations.module';
+import { SavedBooksModule } from './saved-books/saved-books.module';
 import { StaffModule } from './staff/staff.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
@@ -41,6 +42,7 @@ import { AiModule } from './ai/ai.module';
     NotificationsModule,
     RoomsModule,
     ReservationsModule,
+    SavedBooksModule,
     StaffModule,
     DashboardModule,
   ],

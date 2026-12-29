@@ -96,6 +96,7 @@ model User {
   sentFriendRequests    Friendship[]   @relation("FriendshipRequester")
   receivedFriendRequests Friendship[]  @relation("FriendshipAddressee")
   notifications         Notification[]
+  savedBooks            SavedBook[]
 
   @@index([role])
   @@map("users")
@@ -140,7 +141,8 @@ model Book {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  loans Loan[]
+  loans      Loan[]
+  savedBooks SavedBook[]
 
   @@index([title])
   @@index([author])
@@ -300,4 +302,18 @@ model Notification {
 
   @@index([userId, createdAt])
   @@map("notifications")
+}
+
+/// Buku yang disimpan anggota ke daftar "Tersimpan"
+model SavedBook {
+  id        Int      @id @default(autoincrement())
+  memberId  Int
+  member    User     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  bookId    Int
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([memberId, bookId])
+  @@index([memberId, createdAt])
+  @@map("saved_books")
 }

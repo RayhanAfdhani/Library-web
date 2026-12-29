@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -135,7 +136,7 @@ export class LoansService {
     });
   }
 
-  async returnLoan(id: number) {
+  async returnLoan(id: number, user: AuthUser) {
     if (id < 1 || id > 2147483647) {
       throw new BadRequestException('ID peminjaman tidak valid.');
     }
@@ -144,6 +145,10 @@ export class LoansService {
       const existing = await tx.loan.findUnique({ where: { id } });
       if (!existing) {
         throw new NotFoundException('Data peminjaman tidak ditemukan.');
+      }
+      // Anggota hanya boleh mengembalikan pinjamannya sendiri; staf/admin boleh semua.
+      if (user.role === 'MEMBER' && existing.memberId !== user.id) {
+        throw new ForbiddenException('Anda hanya dapat mengembalikan pinjaman milik sendiri.');
       }
       if (existing.status !== 'ACTIVE') {
         throw new ConflictException('Buku sudah dikembalikan sebelumnya.');
